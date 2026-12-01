@@ -2670,10 +2670,7 @@
             });
           `;
 
-          const blob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(blob);
-
-          navigator.serviceWorker.register(swUrl)
+          navigator.serviceWorker.register('./service-worker.js')
             .then((registration) => {
               console.log('[PWA] Service Worker registered:', registration.scope);
 
