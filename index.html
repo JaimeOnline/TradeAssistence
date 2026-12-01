@@ -1926,15 +1926,11 @@
 
     function openBinancePair(symbol) {
       const cleanSymbol = String(symbol).toUpperCase();
-      const webUrl = `https://www.binance.com/es/futures/${encodeURIComponent(cleanSymbol)}`;
+      const webUrl = `https://www.binance.com/en/futures/${encodeURIComponent(cleanSymbol)}`;
 
-      // Intenta abrir la aplicación móvil de Binance.
-      window.location.href = `binance://futures/${encodeURIComponent(cleanSymbol)}`;
-
-      // Si la aplicación no responde, vuelve a la versión web.
-      setTimeout(() => {
-        window.open(webUrl, '_blank', 'noopener,noreferrer');
-      }, 1200);
+      // Los enlaces universales permiten que el sistema abra la app
+      // cuando Binance está instalada; si no, abren la versión web.
+      window.location.href = webUrl;
     }
 
     function getPairCardHTML(symbol, d) {
