@@ -1934,7 +1934,13 @@
         `#Intent;scheme=https;package=com.binance.dev;S.browser_fallback_url=` +
         `${encodeURIComponent(webUrl)};end`;
 
-      window.location.href = intentUrl;
+      const appWindow = window.open(intentUrl, '_blank');
+
+      setTimeout(() => {
+        if (!appWindow || appWindow.closed) {
+          window.open(webUrl, '_blank', 'noopener,noreferrer');
+        }
+      }, 1200);
     }
 
     function getPairCardHTML(symbol, d) {
@@ -1946,7 +1952,7 @@
               <div class="flex items-center gap-2">
                 <h3 class="font-mono font-bold text-base text-binance-text tracking-tight">
                   <a
-                    href="https://www.binance.com/es/futures/${encodeURIComponent(symbol)}"
+                    href="https://www.binance.com/en/futures/${encodeURIComponent(symbol)}"
                     onclick="event.preventDefault(); openBinancePair('${escapeHtml(symbol)}')"
                     class="hover:text-binance-yellow hover:underline transition-colors"
                     title="Abrir ${escapeHtml(symbol)} en Binance"
@@ -2174,7 +2180,7 @@
             </td>
             <td class="py-2.5 px-4 font-bold text-binance-text">
               <a
-                href="https://www.binance.com/es/futures/${encodeURIComponent(log.symbol)}"
+                href="https://www.binance.com/en/futures/${encodeURIComponent(log.symbol)}"
                 onclick="event.preventDefault(); openBinancePair('${escapeHtml(log.symbol)}')"
                 class="hover:text-binance-yellow hover:underline transition-colors"
                 title="Abrir ${escapeHtml(log.symbol)} en Binance"
