@@ -1924,6 +1924,19 @@
       document.getElementById('pair-alert-settings-overlay')?.remove();
     }
 
+    function openBinancePair(symbol) {
+      const cleanSymbol = String(symbol).toUpperCase();
+      const webUrl = `https://www.binance.com/es/futures/${encodeURIComponent(cleanSymbol)}`;
+
+      // Intenta abrir la aplicación móvil de Binance.
+      window.location.href = `binance://futures/${encodeURIComponent(cleanSymbol)}`;
+
+      // Si la aplicación no responde, vuelve a la versión web.
+      setTimeout(() => {
+        window.open(webUrl, '_blank', 'noopener,noreferrer');
+      }, 1200);
+    }
+
     function getPairCardHTML(symbol, d) {
       return `
         <article id="card-${symbol}" class="bg-binance-surface border border-binance-border hover:border-binance-muted/60 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors">
@@ -1934,10 +1947,9 @@
                 <h3 class="font-mono font-bold text-base text-binance-text tracking-tight">
                   <a
                     href="https://www.binance.com/es/futures/${encodeURIComponent(symbol)}"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    onclick="event.preventDefault(); openBinancePair('${escapeHtml(symbol)}')"
                     class="hover:text-binance-yellow hover:underline transition-colors"
-                    title="Abrir ${escapeHtml(symbol)} en Binance Futures"
+                    title="Abrir ${escapeHtml(symbol)} en Binance"
                   >
                     ${escapeHtml(symbol)}
                   </a>
@@ -2163,10 +2175,9 @@
             <td class="py-2.5 px-4 font-bold text-binance-text">
               <a
                 href="https://www.binance.com/es/futures/${encodeURIComponent(log.symbol)}"
-                target="_blank"
-                rel="noopener noreferrer"
+                onclick="event.preventDefault(); openBinancePair('${escapeHtml(log.symbol)}')"
                 class="hover:text-binance-yellow hover:underline transition-colors"
-                title="Abrir ${escapeHtml(log.symbol)} en Binance Futures"
+                title="Abrir ${escapeHtml(log.symbol)} en Binance"
               >
                 ${escapeHtml(log.symbol)}
               </a>
