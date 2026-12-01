@@ -1928,9 +1928,13 @@
       const cleanSymbol = String(symbol).toUpperCase();
       const webUrl = `https://www.binance.com/en/futures/${encodeURIComponent(cleanSymbol)}`;
 
-      // Los enlaces universales permiten que el sistema abra la app
-      // cuando Binance está instalada; si no, abren la versión web.
-      window.location.href = webUrl;
+      // Intenta abrir la aplicación oficial de Binance en Android.
+      const intentUrl =
+        `intent://${new URL(webUrl).host}${new URL(webUrl).pathname}` +
+        `#Intent;scheme=https;package=com.binance.dev;S.browser_fallback_url=` +
+        `${encodeURIComponent(webUrl)};end`;
+
+      window.location.href = intentUrl;
     }
 
     function getPairCardHTML(symbol, d) {
