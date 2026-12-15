@@ -1070,13 +1070,20 @@
         );
 
         const now = Date.now();
+        const currentCandleOpenTime = now - (now % 60000);
 
         symbols.forEach(symbol => {
           const price = priceBySymbol.get(symbol);
           if (!Number.isFinite(price)) return;
 
           const previous = marketData[symbol];
-          const open = previous?.open || price;
+          const isNewCandle = !previous ||
+            previous.openTime !== currentCandleOpenTime;
+
+          const open = isNewCandle ? price : previous.open;
+          const openTime = isNewCandle
+            ? currentCandleOpenTime
+            : previous.openTime;
 
           handleKlineMessage({
             e: 'kline',
@@ -1087,7 +1094,7 @@
               h: String(Math.max(previous?.high || price, price)),
               l: String(Math.min(previous?.low || price, price)),
               v: String(previous?.volume || 0),
-              t: previous?.openTime || now - (now % 60000),
+              t: openTime,
               x: false
             }
           });
