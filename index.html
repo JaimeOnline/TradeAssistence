@@ -6,9 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Binance 1m Volatility Alert</title>
 
-  <!-- PWA Manifest (inline data URI with embedded SVG icon) -->
-  <link rel="manifest"
-    href="data:application/json,{%22name%22:%22Binance%201m%20Volatility%20Alert%22,%22short_name%22:%221m%20Alert%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%230B0E11%22,%22theme_color%22:%22%230B0E11%22,%22icons%22:[{%22src%22:%22data:image/svg%2Bxml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20fill%3D%27%23FCD535%27%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2720%27%2F%3E%3Cpath%20fill%3D%27%230B0E11%27%20d%3D%27M50%2015L35%2045h30zM50%2085l15-30-15-30z%27%2F%3E%3C%2Fsvg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image%2Fsvg%2Bxml%22,%22purpose%22:%22any%20maskable%22}]}" />
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="./manifest.json" />
 
   <!-- PWA Meta Tags -->
   <meta name="theme-color" content="#0B0E11" />
@@ -666,6 +665,7 @@
     let reconnectTimer = null;
     let reconnectAttempts = 0;
     let intentionalClose = false;
+    let connectionGeneration = 0;
     let futuresRestTimer = null;
     let futuresRestInFlight = false;
     let audioCtx = null;
@@ -1102,6 +1102,8 @@
     async function connectWebSocket() {
       clearTimeout(reconnectTimer);
       clearInterval(futuresRestTimer);
+
+      const currentGeneration = ++connectionGeneration;
       futuresRestTimer = null;
 
       if (state.market === 'futures') {
@@ -1169,11 +1171,18 @@
         const connection = new WebSocket(url);
 
         connection.onopen = () => {
+          if (currentGeneration !== connectionGeneration) {
+            connection.close();
+            return;
+          }
+
           reconnectAttempts = 0;
           updateWsStatusUI('connected');
         };
 
         connection.onmessage = (event) => {
+          if (currentGeneration !== connectionGeneration) return;
+
           try {
             const payload = JSON.parse(event.data);
             const msg = payload.data || payload;
@@ -1187,11 +1196,16 @@
         };
 
         connection.onerror = () => {
-          updateWsStatusUI('reconnecting');
+          if (currentGeneration === connectionGeneration) {
+            updateWsStatusUI('reconnecting');
+          }
         };
 
         connection.onclose = () => {
-          if (!intentionalClose) {
+          if (
+            currentGeneration === connectionGeneration &&
+            !intentionalClose
+          ) {
             updateWsStatusUI('reconnecting');
             const delay = Math.min(
               1000 * Math.pow(1.5, reconnectAttempts),
